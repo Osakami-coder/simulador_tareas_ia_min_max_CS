@@ -1,0 +1,122 @@
+<!-- Define el tipo de documento como HTML5 --> <!-- Línea 1 -->
+<!DOCTYPE html> <!-- Declara que este es un documento HTML5. --> <!-- Línea 2 -->
+<!-- Especifica el idioma del documento como español --> <!-- Línea 3 -->
+<html lang="es"> <!-- Inicio de la etiqueta raíz html con idioma español. --> <!-- Línea 4 -->
+<head> <!-- Inicio de la sección de metadatos del documento. --> <!-- Línea 5 -->
+    <!-- Configuración de caracteres para soportar tildes y eñes --> <!-- Línea 6 -->
+    <meta charset="UTF-8"> <!-- Define la codificación de caracteres UTF-8. --> <!-- Línea 7 -->
+    <!-- Configuración para que el sitio sea responsivo en dispositivos móviles --> <!-- Línea 8 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Ajusta el ancho a la pantalla del dispositivo. --> <!-- Línea 9 -->
+    <!-- Título que aparece en la pestaña del navegador --> <!-- Línea 10 -->
+    <title>Simulador Juego de Nim - Minimax & Alfa-Beta</title> <!-- Título de la página. --> <!-- Línea 11 -->
+    <!-- Importación de Tailwind CSS mediante CDN para el diseño de la interfaz --> <!-- Línea 12 -->
+    <script src="https://cdn.tailwindcss.com"></script> <!-- Carga el framework de estilos Tailwind. --> <!-- Línea 13 -->
+    <!-- Estilos CSS personalizados para animaciones y estados específicos del árbol --> <!-- Línea 14 -->
+    <style> <!-- Inicio del bloque de estilos CSS internos. --> <!-- Línea 15 -->
+        .tree-node { transition: all 0.3s ease; } /* Define una transición suave para los nodos del árbol. */ <!-- Línea 16 -->
+        .pruned { opacity: 0.3; filter: grayscale(1); position: relative; } /* Estilo para nodos podados: semitransparente y gris. */ <!-- Línea 17 -->
+        .pruning-mark { color: #ef4444; font-weight: bold; font-size: 1.5rem; z-index: 10; } /* Estilo para la marca 'X' roja de poda. */ <!-- Línea 18 -->
+        #tree-container::-webkit-scrollbar { height: 8px; } /* Estilo del ancho de la barra de desplazamiento horizontal. */ <!-- Línea 19 -->
+        #tree-container::-webkit-scrollbar-thumb { background: #f97316; border-radius: 4px; } /* Color naranja para la barra de desplazamiento. */ <!-- Línea 20 -->
+        .node-circle { border: 2px solid #374151; } /* Define el borde base de los círculos de los nodos. */ <!-- Línea 21 -->
+        .node-circle.active { ring: 4px solid #f97316; border-color: #f97316; } /* Resaltado naranja para el nodo que se está analizando. */ <!-- Línea 22 -->
+    </style> <!-- Fin del bloque de estilos. --> <!-- Línea 23 -->
+</head> <!-- Fin de la sección head. --> <!-- Línea 24 -->
+<!-- Cuerpo del documento con fondo negro y letra blanca --> <!-- Línea 25 -->
+<body class="bg-black text-white min-h-screen font-sans"> <!-- Inicio del cuerpo con clases de Tailwind. --> <!-- Línea 26 -->
+    <!-- Contenedor principal con ancho máximo y centrado --> <!-- Línea 27 -->
+    <div class="max-w-7xl mx-auto p-6"> <!-- Div contenedor con margen y padding. --> <!-- Línea 28 -->
+        <!-- Encabezado de la página --> <!-- Línea 29 -->
+        <header class="mb-8 text-center"> <!-- Inicio del encabezado centrado. --> <!-- Línea 30 -->
+            <h1 class="text-4xl font-bold text-orange-500 mb-2">Simulador Juego de Nim</h1> <!-- Título H1 naranja. --> <!-- Línea 31 -->
+            <p class="text-gray-400">Algoritmo Minimax con Poda Alfa-Beta - Estado Inicial [1, 3]</p> <!-- Párrafo gris con descripción. --> <!-- Línea 32 -->
+            <!-- Botón para navegar al otro simulador --> <!-- Línea 33 -->
+            <div class="mt-4 flex justify-center gap-4"> <!-- Div para los botones de navegación. --> <!-- Línea 34 -->
+                <a href="index.html" class="text-xs bg-gray-900 hover:bg-gray-800 px-3 py-1 rounded border border-orange-900 text-orange-400 transition">Volver al Simulador CSP (Tareas)</a> <!-- Enlace al simulador CSP. --> <!-- Línea 35 -->
+            </div> <!-- Fin del div de navegación. --> <!-- Línea 36 -->
+        </header> <!-- Fin del encabezado. --> <!-- Línea 37 -->
+ <!-- Línea 38 -->
+        <!-- Rejilla de contenido: panel de control a la izquierda y árbol a la derecha --> <!-- Línea 39 -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6"> <!-- Div con diseño de rejilla (grid). --> <!-- Línea 40 -->
+            <!-- Panel de Control (ocupa 1 de 4 columnas) --> <!-- Línea 41 -->
+            <div class="lg:col-span-1 bg-gray-900 p-5 rounded-xl border border-gray-800 h-fit"> <!-- Panel lateral gris oscuro. --> <!-- Línea 42 -->
+                <h2 class="text-xl font-semibold mb-4 text-orange-500 border-b border-gray-700 pb-2">Controles Nim</h2> <!-- Título H2 del panel. --> <!-- Línea 43 -->
+                <div class="space-y-4"> <!-- Div con espacio vertical entre botones. --> <!-- Línea 44 -->
+                    <!-- Botón para ejecutar el algoritmo y construir el árbol --> <!-- Línea 45 -->
+                    <button id="btn-generate" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-2 px-4 rounded transition border border-orange-500">Generar Árbol</button> <!-- Botón Generar. --> <!-- Línea 46 -->
+                    <!-- Grupo de botones para la navegación de pasos --> <!-- Línea 47 -->
+                    <div class="flex gap-2"> <!-- Div flexible para Siguiente y Auto. --> <!-- Línea 48 -->
+                        <button id="btn-next" class="flex-1 bg-gray-800 hover:bg-gray-700 text-orange-500 font-bold py-2 px-4 rounded transition border border-orange-500 disabled:opacity-50" disabled>Siguiente</button> <!-- Botón Siguiente. --> <!-- Línea 49 -->
+                        <button id="btn-play" class="flex-1 bg-gray-800 hover:bg-gray-700 text-orange-500 font-bold py-2 px-4 rounded transition border border-orange-500 disabled:opacity-50" disabled> <!-- Botón Auto. --> <!-- Línea 50 -->
+                            <span id="play-text">Auto</span> <!-- Texto dinámico del botón de reproducción. --> <!-- Línea 51 -->
+                        </button> <!-- Fin del botón Auto. --> <!-- Línea 52 -->
+                    </div> <!-- Fin del div de botones de paso. --> <!-- Línea 53 -->
+                    <!-- Botón para limpiar y reiniciar el simulador --> <!-- Línea 54 -->
+                    <button id="btn-reset" class="w-full bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded transition border border-gray-600">Reiniciar</button> <!-- Botón Reiniciar. --> <!-- Línea 55 -->
+ <!-- Línea 56 -->
+                    <!-- Control de velocidad para la animación automática --> <!-- Línea 57 -->
+                    <div class="mt-4"> <!-- Div para el control de velocidad. --> <!-- Línea 58 -->
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Velocidad: <span id="speed-val" class="text-orange-500">500</span>ms</label> <!-- Etiqueta de velocidad. --> <!-- Línea 59 -->
+                        <input type="range" id="speed-range" min="100" max="2000" step="100" value="500" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500"> <!-- Input tipo range. --> <!-- Línea 60 -->
+                    </div> <!-- Fin del control de velocidad. --> <!-- Línea 61 -->
+ <!-- Línea 62 -->
+                    <!-- Panel informativo del análisis Minimax en tiempo real --> <!-- Línea 63 -->
+                    <div class="mt-4 p-4 bg-gray-800 rounded-lg border border-orange-900 shadow-inner"> <!-- Div informativo. --> <!-- Línea 64 -->
+                        <h3 class="font-bold text-orange-400 text-xs mb-2 uppercase tracking-widest flex items-center"> <!-- Título de análisis. --> <!-- Línea 65 -->
+                            <span class="w-2 h-2 bg-orange-500 rounded-full animate-pulse mr-2"></span> <!-- Punto animado. --> <!-- Línea 66 -->
+                            Análisis en tiempo real <!-- Texto del título. --> <!-- Línea 67 -->
+                        </h3> <!-- Fin del título de análisis. --> <!-- Línea 68 -->
+                        <div id="status-text" class="text-sm text-gray-200 font-medium leading-relaxed">Haz clic en "Generar Árbol" para iniciar el análisis Minimax.</div> <!-- Texto de estado dinámico. --> <!-- Línea 69 -->
+                        <div id="logic-explanation" class="mt-3 pt-3 border-t border-gray-700 text-[10px] text-gray-400 italic"> <!-- Explicación lógica. --> <!-- Línea 70 -->
+                            Aquí aparecerá la justificación lógica de cada movimiento. <!-- Texto por defecto. --> <!-- Línea 71 -->
+                        </div> <!-- Fin de explicación lógica. --> <!-- Línea 72 -->
+                    </div> <!-- Fin de panel informativo. --> <!-- Línea 73 -->
+ <!-- Línea 74 -->
+                    <!-- Monitor de los valores Alfa y Beta actuales --> <!-- Línea 75 -->
+                    <div class="mt-4 bg-black p-3 rounded border border-gray-800"> <!-- Div de valores actuales. --> <!-- Línea 76 -->
+                        <h3 class="font-bold text-gray-400 text-[10px] uppercase mb-2">Valores Actuales</h3> <!-- Título de valores. --> <!-- Línea 77 -->
+                        <div class="grid grid-cols-2 gap-2 text-[10px]"> <!-- Div para mostrar Alfa y Beta lado a lado. --> <!-- Línea 78 -->
+                            <div class="text-orange-300">Alfa (α): <span id="alpha-val">-∞</span></div> <!-- Muestra el valor Alfa. --> <!-- Línea 79 -->
+                            <div class="text-blue-300">Beta (β): <span id="beta-val">∞</span></div> <!-- Muestra el valor Beta. --> <!-- Línea 80 -->
+                        </div> <!-- Fin de grid de valores. --> <!-- Línea 81 -->
+                    </div> <!-- Fin de monitor de valores. --> <!-- Línea 82 -->
+                </div> <!-- Fin de contenedor de controles. --> <!-- Línea 83 -->
+            </div> <!-- Fin de panel lateral. --> <!-- Línea 84 -->
+ <!-- Línea 85 -->
+            <!-- Área de Visualización del Árbol (ocupa 3 de 4 columnas) --> <!-- Línea 86 -->
+            <div class="lg:col-span-3 bg-gray-900 p-5 rounded-xl border border-gray-800 flex flex-col h-[600px]"> <!-- Panel principal del árbol. --> <!-- Línea 87 -->
+                <h2 class="text-xl font-semibold mb-4 text-orange-500 border-b border-gray-700 pb-2">Árbol de Decisión (Minimax)</h2> <!-- Título del árbol. --> <!-- Línea 88 -->
+                <!-- Contenedor con scroll para árboles grandes --> <!-- Línea 89 -->
+                <div id="tree-container" class="flex-1 overflow-auto bg-black rounded-lg p-4 border border-gray-800 relative"> <!-- Div con scroll y fondo negro. --> <!-- Línea 90 -->
+                    <div id="tree-root" class="min-w-max flex flex-col items-center pt-8"></div> <!-- Punto de anclaje para el árbol generado por JS. --> <!-- Línea 91 -->
+                </div> <!-- Fin del contenedor de árbol. --> <!-- Línea 92 -->
+            </div> <!-- Fin de área de visualización. --> <!-- Línea 93 -->
+        </div> <!-- Fin de rejilla de contenido. --> <!-- Línea 94 -->
+ <!-- Línea 95 -->
+        <!-- Sección de Respuestas Analíticas a las preguntas del taller --> <!-- Línea 96 -->
+        <div class="mt-8 bg-gray-900 p-6 rounded-xl shadow-md border border-gray-800"> <!-- Div de respuestas analíticas. --> <!-- Línea 97 -->
+            <h2 class="text-xl font-semibold mb-4 border-b border-gray-700 pb-2 text-orange-500">Respuestas Analíticas (Preguntas Nim)</h2> <!-- Título de respuestas. --> <!-- Línea 98 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs text-gray-300"> <!-- Rejilla para las 4 respuestas. --> <!-- Línea 99 -->
+                <div class="p-3 bg-black rounded border border-gray-800"> <!-- Caja respuesta 1. --> <!-- Línea 100 -->
+                    <p class="font-bold text-orange-400 mb-1">1. Mejor jugada para MAX</p> <!-- Título 1. --> <!-- Línea 101 -->
+                    <p id="ans-1">...</p> <!-- Contenido dinámico 1. --> <!-- Línea 102 -->
+                </div> <!-- Fin respuesta 1. --> <!-- Línea 103 -->
+                <div class="p-3 bg-black rounded border border-gray-800"> <!-- Caja respuesta 2. --> <!-- Línea 104 -->
+                    <p class="font-bold text-orange-400 mb-1">2. Efectividad de la Poda</p> <!-- Título 2. --> <!-- Línea 105 -->
+                    <p id="ans-2">...</p> <!-- Contenido dinámico 2. --> <!-- Línea 106 -->
+                </div> <!-- Fin respuesta 2. --> <!-- Línea 107 -->
+                <div class="p-3 bg-black rounded border border-gray-800"> <!-- Caja respuesta 3. --> <!-- Línea 108 -->
+                    <p class="font-bold text-orange-400 mb-1">3. Cambio de turno inicial</p> <!-- Título 3. --> <!-- Línea 109 -->
+                    <p id="ans-3">...</p> <!-- Contenido dinámico 3. --> <!-- Línea 110 -->
+                </div> <!-- Fin respuesta 3. --> <!-- Línea 111 -->
+                <div class="p-3 bg-black rounded border border-gray-800"> <!-- Caja respuesta 4. --> <!-- Línea 112 -->
+                    <p class="font-bold text-orange-400 mb-1">4. Escalabilidad</p> <!-- Título 4. --> <!-- Línea 113 -->
+                    <p id="ans-4">...</p> <!-- Contenido dinámico 4. --> <!-- Línea 114 -->
+                </div> <!-- Fin respuesta 4. --> <!-- Línea 115 -->
+            </div> <!-- Fin de rejilla de respuestas. --> <!-- Línea 116 -->
+        </div> <!-- Fin de sección respuestas analíticas. --> <!-- Línea 117 -->
+    </div> <!-- Fin del contenedor principal. --> <!-- Línea 118 -->
+    <!-- Vinculación del archivo JavaScript con la lógica de Nim --> <!-- Línea 119 -->
+    <script src="nim.js"></script> <!-- Carga el archivo nim.js. --> <!-- Línea 120 -->
+</body> <!-- Fin del cuerpo del documento. --> <!-- Línea 121 -->
+</html> <!-- Fin del documento HTML. --> <!-- Línea 122 -->

@@ -1,0 +1,192 @@
+<!-- Define el tipo de documento como HTML5 --> <!-- Línea 1 -->
+<!DOCTYPE html> <!-- Declara que este es un documento HTML5. --> <!-- Línea 2 -->
+<!-- Especifica el idioma del documento como español --> <!-- Línea 3 -->
+<html lang="es"> <!-- Inicio de la etiqueta raíz html con idioma español. --> <!-- Línea 4 -->
+<head> <!-- Inicio de la sección de metadatos del documento. --> <!-- Línea 5 -->
+    <!-- Configuración de caracteres para soportar tildes y eñes --> <!-- Línea 6 -->
+    <meta charset="UTF-8"> <!-- Define la codificación de caracteres UTF-8. --> <!-- Línea 7 -->
+    <!-- Configuración para que el sitio sea responsivo en dispositivos móviles --> <!-- Línea 8 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Ajusta el ancho a la pantalla del dispositivo. --> <!-- Línea 9 -->
+    <!-- Título que aparece en la pestaña del navegador --> <!-- Línea 10 -->
+    <title>Simulador de Asignación de Tareas - CSP</title> <!-- Título de la página. --> <!-- Línea 11 -->
+    <!-- Importación de Tailwind CSS mediante CDN para el diseño de la interfaz --> <!-- Línea 12 -->
+    <script src="https://cdn.tailwindcss.com"></script> <!-- Carga el framework de estilos Tailwind. --> <!-- Línea 13 -->
+    <!-- Estilos CSS personalizados para animaciones y estados específicos --> <!-- Línea 14 -->
+    <style> <!-- Inicio del bloque de estilos CSS internos. --> <!-- Línea 15 -->
+        /* Define una transición suave para los elementos con la clase node */ <!-- Línea 16 -->
+        .node { <!-- Selector para la clase node. --> <!-- Línea 17 -->
+            transition: all 0.3s ease; <!-- Define una transición de 0.3 segundos. --> <!-- Línea 18 -->
+        } <!-- Fin del estilo para node. --> <!-- Línea 19 -->
+        /* Estilo para las tarjetas de personas cuando ya tienen una tarea asignada */ <!-- Línea 20 -->
+        .assigned { <!-- Selector para la clase assigned. --> <!-- Línea 21 -->
+            background-color: #4b5563; /* gris oscuro */ <!-- Fondo gris oscuro. --> <!-- Línea 22 -->
+            border-color: #f97316; /* naranja */ <!-- Borde naranja. --> <!-- Línea 23 -->
+            color: white; <!-- Texto blanco. --> <!-- Línea 24 -->
+        } <!-- Fin del estilo para assigned. --> <!-- Línea 25 -->
+        /* Estilo para indicar un intento de asignación inválido (tachado y rojo) */ <!-- Línea 26 -->
+        .invalid { <!-- Selector para la clase invalid. --> <!-- Línea 27 -->
+            background-color: #991b1b; /* rojo oscuro */ <!-- Fondo rojo oscuro. --> <!-- Línea 28 -->
+            border-color: #f87171; <!-- Borde rojo claro. --> <!-- Línea 29 -->
+            text-decoration: line-through; <!-- Tacha el texto. --> <!-- Línea 30 -->
+            color: white; <!-- Texto blanco. --> <!-- Línea 31 -->
+        } <!-- Fin del estilo para invalid. --> <!-- Línea 32 -->
+        /* Estilo para resaltar la variable que está siendo procesada actualmente */ <!-- Línea 33 -->
+        .current { <!-- Selector para la clase current. --> <!-- Línea 34 -->
+            ring: 4px; <!-- Define un anillo de 4px. --> <!-- Línea 35 -->
+            ring-color: #f97316; /* naranja */ <!-- Color del anillo naranja. --> <!-- Línea 36 -->
+        } <!-- Fin del estilo para current. --> <!-- Línea 37 -->
+        /* Estilos para el slider de naranja */ <!-- Línea 38 -->
+        input[type=range]::-webkit-slider-thumb { <!-- Selector para el control deslizante en Chrome/Safari. --> <!-- Línea 39 -->
+            background: #f97316; <!-- Fondo naranja para el control. --> <!-- Línea 40 -->
+        } <!-- Fin del estilo para webkit-slider-thumb. --> <!-- Línea 41 -->
+        input[type=range]::-moz-range-thumb { <!-- Selector para el control deslizante en Firefox. --> <!-- Línea 42 -->
+            background: #f97316; <!-- Fondo naranja para el control. --> <!-- Línea 43 -->
+        } <!-- Fin del estilo para moz-range-thumb. --> <!-- Línea 44 -->
+    </style> <!-- Fin del bloque de estilos. --> <!-- Línea 45 -->
+</head> <!-- Fin de la sección head. --> <!-- Línea 46 -->
+<!-- Cuerpo del documento con fondo negro y letra blanca --> <!-- Línea 47 -->
+<body class="bg-black text-white min-h-screen font-sans"> <!-- Inicio del cuerpo con clases de Tailwind. --> <!-- Línea 48 -->
+    <!-- Contenedor principal con ancho máximo y centrado --> <!-- Línea 49 -->
+    <div class="max-w-6xl mx-auto p-8"> <!-- Div contenedor con margen y padding. --> <!-- Línea 50 -->
+        <!-- Encabezado de la página --> <!-- Línea 51 -->
+        <header class="mb-10 text-center relative"> <!-- Inicio del encabezado centrado. --> <!-- Línea 52 -->
+            <!-- Título principal de la aplicación --> <!-- Línea 53 -->
+            <h1 class="text-4xl font-bold text-orange-500 mb-2">Simulador de Asignación de Tareas</h1> <!-- Título H1 naranja. --> <!-- Línea 54 -->
+            <!-- Descripción breve del propósito del simulador --> <!-- Línea 55 -->
+            <p class="text-gray-400">Visualización de Backtracking y Propagación de Restricciones (CSP)</p> <!-- Párrafo gris. --> <!-- Línea 56 -->
+             <!-- Línea 57 -->
+            <div class="mt-4 flex justify-center gap-4"> <!-- Div para los botones de navegación. --> <!-- Línea 58 -->
+                <a href="nim.html" class="text-xs bg-gray-900 hover:bg-gray-800 px-3 py-1 rounded border border-orange-900 text-orange-400 transition">Ir al Simulador de Nim (Minimax)</a> <!-- Enlace al otro simulador. --> <!-- Línea 59 -->
+            </div> <!-- Fin del div de navegación. --> <!-- Línea 60 -->
+        </header> <!-- Fin del encabezado. --> <!-- Línea 61 -->
+ <!-- Línea 62 -->
+        <!-- Rejilla principal: una columna en móviles, tres columnas en pantallas grandes --> <!-- Línea 63 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8"> <!-- Div con diseño de rejilla (grid). --> <!-- Línea 64 -->
+            <!-- Panel lateral de Control y Estado (ocupa 1 columna) --> <!-- Línea 65 -->
+            <div class="lg:col-span-1 bg-gray-900 p-6 rounded-xl shadow-md border border-gray-800"> <!-- Panel lateral gris oscuro. --> <!-- Línea 66 -->
+                <!-- Título del panel de control --> <!-- Línea 67 -->
+                <h2 class="text-xl font-semibold mb-4 border-b border-gray-700 pb-2 text-orange-500">Control del Simulador</h2> <!-- Título H2 del panel. --> <!-- Línea 68 -->
+                 <!-- Línea 69 -->
+                <!-- Contenedor de botones y controles de usuario --> <!-- Línea 70 -->
+                <div class="space-y-4"> <!-- Div con espacio vertical entre elementos. --> <!-- Línea 71 -->
+                    <!-- Fila de botones principales --> <!-- Línea 72 -->
+                    <div class="flex gap-2"> <!-- Div flexible para botones Siguiente y Auto. --> <!-- Línea 73 -->
+                        <!-- Botón para avanzar manualmente al siguiente paso --> <!-- Línea 74 -->
+                        <button id="btn-next" class="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-bold py-2 px-4 rounded transition flex items-center justify-center border border-orange-500"> <!-- Botón Siguiente. --> <!-- Línea 75 -->
+                            <span>Siguiente</span> <!-- Texto del botón. --> <!-- Línea 76 -->
+                            <!-- Icono de flecha derecha --> <!-- Línea 77 -->
+                            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="9 5l7 7-7 7"></path></svg> <!-- Icono SVG de flecha. --> <!-- Línea 78 -->
+                        </button> <!-- Fin del botón Siguiente. --> <!-- Línea 79 -->
+                        <!-- Botón para iniciar/detener la reproducción automática --> <!-- Línea 80 -->
+                        <button id="btn-play" class="flex-1 bg-gray-800 hover:bg-gray-700 text-orange-500 font-bold py-2 px-4 rounded transition flex items-center justify-center border border-orange-500"> <!-- Botón Auto. --> <!-- Línea 81 -->
+                            <span id="play-text">Auto</span> <!-- Texto dinámico (Auto/Parar). --> <!-- Línea 82 -->
+                            <!-- Icono de reproducción/play --> <!-- Línea 83 -->
+                            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path></svg> <!-- Icono SVG de play. --> <!-- Línea 84 -->
+                        </button> <!-- Fin del botón Auto. --> <!-- Línea 85 -->
+                    </div> <!-- Fin de la fila de botones. --> <!-- Línea 86 -->
+                     <!-- Línea 87 -->
+                    <!-- Botón para reiniciar el simulador al estado inicial --> <!-- Línea 88 -->
+                    <button id="btn-reset" class="w-full bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded transition border border-gray-600"> <!-- Botón Reiniciar. --> <!-- Línea 89 -->
+                        Reiniciar <!-- Texto del botón. --> <!-- Línea 90 -->
+                    </button> <!-- Fin del botón Reiniciar. --> <!-- Línea 91 -->
+ <!-- Línea 92 -->
+                    <!-- Control de velocidad para la reproducción automática --> <!-- Línea 93 -->
+                    <div class="mt-4"> <!-- Div para el control de velocidad. --> <!-- Línea 94 -->
+                        <!-- Etiqueta que muestra la velocidad actual en ms --> <!-- Línea 95 -->
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Velocidad: <span id="speed-val" class="text-orange-500">500</span>ms</label> <!-- Etiqueta de velocidad. --> <!-- Línea 96 -->
+                        <!-- Barra deslizante para ajustar la velocidad --> <!-- Línea 97 -->
+                        <input type="range" id="speed-range" min="100" max="2000" step="100" value="500" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-orange-500"> <!-- Input tipo range. --> <!-- Línea 98 -->
+                    </div> <!-- Fin del control de velocidad. --> <!-- Línea 99 -->
+ <!-- Línea 100 -->
+                    <!-- Visualización del progreso general de la búsqueda --> <!-- Línea 101 -->
+                    <div class="mt-4 bg-gray-800 p-2 rounded text-center border border-gray-700"> <!-- Div del progreso. --> <!-- Línea 102 -->
+                        <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Progreso</span> <!-- Título de progreso. --> <!-- Línea 103 -->
+                        <!-- Contenedor de la barra de progreso --> <!-- Línea 104 -->
+                        <div class="w-full bg-gray-700 rounded-full h-2 mt-1"> <!-- Fondo de la barra de progreso. --> <!-- Línea 105 -->
+                            <!-- Barra de progreso naranja que se llena dinámicamente --> <!-- Línea 106 -->
+                            <div id="progress-bar" class="bg-orange-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div> <!-- Barra naranja dinámica. --> <!-- Línea 107 -->
+                        </div> <!-- Fin del contenedor de barra. --> <!-- Línea 108 -->
+                        <!-- Texto que indica el número de paso actual --> <!-- Línea 109 -->
+                        <div id="step-counter" class="text-xs text-gray-400 mt-1">Paso 0 / 0</div> <!-- Texto del contador de pasos. --> <!-- Línea 110 -->
+                    </div> <!-- Fin de visualización de progreso. --> <!-- Línea 111 -->
+                     <!-- Línea 112 -->
+                    <!-- Panel informativo del estado o mensaje actual del algoritmo --> <!-- Línea 113 -->
+                    <div class="mt-6 p-4 bg-gray-800 rounded-lg border border-orange-900 shadow-inner"> <!-- Div informativo. --> <!-- Línea 114 -->
+                        <h3 class="font-bold text-orange-400 text-xs mb-2 uppercase tracking-widest flex items-center"> <!-- Título de análisis. --> <!-- Línea 115 -->
+                            <span class="w-2 h-2 bg-orange-500 rounded-full animate-pulse mr-2"></span> <!-- Punto animado. --> <!-- Línea 116 -->
+                            Análisis en tiempo real <!-- Texto del título. --> <!-- Línea 117 -->
+                        </h3> <!-- Fin del título de análisis. --> <!-- Línea 118 -->
+                        <div id="status-text" class="text-sm text-gray-200 font-medium leading-relaxed">Presiona "Siguiente Paso" para comenzar.</div> <!-- Texto de estado dinámico. --> <!-- Línea 119 -->
+                        <div id="logic-explanation" class="mt-3 pt-3 border-t border-gray-700 text-[10px] text-gray-400 italic"> <!-- Explicación lógica. --> <!-- Línea 120 -->
+                            Aquí aparecerá la explicación detallada de la propagación de restricciones. <!-- Texto por defecto. --> <!-- Línea 121 -->
+                        </div> <!-- Fin de explicación lógica. --> <!-- Línea 122 -->
+                    </div> <!-- Fin de panel informativo. --> <!-- Línea 123 -->
+ <!-- Línea 124 -->
+                    <!-- Lista de restricciones del problema para referencia del usuario (según guía) --> <!-- Línea 125 -->
+                    <div class="mt-6"> <!-- Div de formalización CSP. --> <!-- Línea 126 -->
+                        <h3 class="font-bold text-gray-400 mb-2 underline text-xs uppercase tracking-widest">Formalización CSP</h3> <!-- Título de formalización. --> <!-- Línea 127 -->
+                        <div class="text-[10px] text-gray-500 space-y-2"> <!-- Div con texto pequeño de formalización. --> <!-- Línea 128 -->
+                            <p><strong>Variables:</strong> X = {Ana, Luis, Carlos}</p> <!-- Muestra las variables. --> <!-- Línea 129 -->
+                            <p><strong>Dominios:</strong><br> <!-- Muestra los dominios. --> <!-- Línea 130 -->
+                                D(Ana) = {T1, T2}<br> <!-- Dominio de Ana. --> <!-- Línea 131 -->
+                                D(Luis) = {T1, T3}<br> <!-- Dominio de Luis. --> <!-- Línea 132 -->
+                                D(Carlos) = {T2, T3} <!-- Dominio de Carlos. --> <!-- Línea 133 -->
+                            </p> <!-- Fin de dominios. --> <!-- Línea 134 -->
+                            <p><strong>Restricciones:</strong> Cada persona una tarea diferente, tareas exactas según tabla.</p> <!-- Muestra restricciones. --> <!-- Línea 135 -->
+                        </div> <!-- Fin de texto de formalización. --> <!-- Línea 136 -->
+                    </div> <!-- Fin de formalización CSP. --> <!-- Línea 137 -->
+                </div> <!-- Fin de contenedor de controles. --> <!-- Línea 138 -->
+            </div> <!-- Fin de panel lateral. --> <!-- Línea 139 -->
+ <!-- Línea 140 -->
+            <!-- Panel central de Visualización de Variables y Dominios (ocupa 2 columnas) --> <!-- Línea 141 -->
+            <div class="lg:col-span-2 bg-gray-900 p-6 rounded-xl shadow-md border border-gray-800"> <!-- Panel central de visualización. --> <!-- Línea 142 -->
+                <!-- Título de la sección de variables --> <!-- Línea 143 -->
+                <h2 class="text-xl font-semibold mb-6 border-b border-gray-700 pb-2 text-orange-500">Variables y Dominios</h2> <!-- Título de variables. --> <!-- Línea 144 -->
+                 <!-- Línea 145 -->
+                <!-- Contenedor donde se generan dinámicamente las tarjetas de cada persona --> <!-- Línea 146 -->
+                <div id="variables-container" class="grid grid-cols-1 md:grid-cols-2 gap-6"> <!-- Div para las tarjetas generadas por JS. --> <!-- Línea 147 -->
+                    <!-- El contenido se genera mediante JavaScript --> <!-- Línea 148 -->
+                </div> <!-- Fin de contenedor de variables. --> <!-- Línea 149 -->
+ <!-- Línea 150 -->
+                <!-- Sección para el log detallado de la ejecución (Árbol de Búsqueda) --> <!-- Línea 151 -->
+                <div class="mt-10"> <!-- Div para el log de búsqueda. --> <!-- Línea 152 -->
+                    <h2 class="text-xl font-semibold mb-4 border-b border-gray-700 pb-2 text-orange-500">Árbol de Búsqueda (Log)</h2> <!-- Título del log. --> <!-- Línea 153 -->
+                    <!-- Div con estilo de terminal para mostrar el historial de pasos --> <!-- Línea 154 -->
+                    <div id="log-container" class="bg-black text-orange-400 p-4 rounded-lg h-64 overflow-y-auto font-mono text-sm border border-gray-800"> <!-- Terminal visual del log. --> <!-- Línea 155 -->
+                        <div>> Simulador listo.</div> <!-- Mensaje inicial del log. --> <!-- Línea 156 -->
+                    </div> <!-- Fin del terminal log. --> <!-- Línea 157 -->
+                </div> <!-- Fin de sección log. --> <!-- Línea 158 -->
+            </div> <!-- Fin de panel central. --> <!-- Línea 159 -->
+        </div> <!-- Fin de rejilla principal. --> <!-- Línea 160 -->
+ <!-- Línea 161 -->
+        <!-- Sección inferior para mostrar las soluciones válidas encontradas --> <!-- Línea 162 -->
+        <div class="mt-8 bg-gray-900 p-6 rounded-xl shadow-md border border-gray-800"> <!-- Div de soluciones. --> <!-- Línea 163 -->
+            <!-- Título de la sección de soluciones --> <!-- Línea 164 -->
+            <h2 class="text-xl font-semibold mb-4 border-b border-gray-700 pb-2 text-orange-500">Soluciones Encontradas</h2> <!-- Título de soluciones. --> <!-- Línea 165 -->
+            <!-- Contenedor flexible para mostrar las tarjetas de soluciones --> <!-- Línea 166 -->
+            <div id="solutions-container" class="flex flex-wrap gap-4"> <!-- Div para las soluciones generadas por JS. --> <!-- Línea 167 -->
+                <!-- Mensaje por defecto cuando no hay soluciones aún --> <!-- Línea 168 -->
+                <p class="text-gray-500 italic">No se han encontrado soluciones aún.</p> <!-- Texto en cursiva gris. --> <!-- Línea 169 -->
+            </div> <!-- Fin de contenedor de soluciones. --> <!-- Línea 170 -->
+        </div> <!-- Fin de sección soluciones. --> <!-- Línea 171 -->
+ <!-- Línea 172 -->
+        <!-- Respuestas Analíticas del Taller (CSP) --> <!-- Línea 173 -->
+        <div class="mt-8 bg-gray-900 p-6 rounded-xl shadow-md border border-gray-800"> <!-- Div de respuestas analíticas. --> <!-- Línea 174 -->
+            <h2 class="text-xl font-semibold mb-4 border-b border-gray-700 pb-2 text-orange-500">Respuestas Analíticas (Preguntas CSP)</h2> <!-- Título de respuestas. --> <!-- Línea 175 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-gray-300"> <!-- Div para las dos respuestas. --> <!-- Línea 176 -->
+                <div class="p-4 bg-black rounded-lg border border-gray-800"> <!-- Div respuesta 1. --> <!-- Línea 177 -->
+                    <p class="font-bold text-orange-400 mb-2">1. ¿Qué pasa si Carlos no puede hacer T3?</p> <!-- Pregunta 1. --> <!-- Línea 178 -->
+                    <p>Si Carlos no puede hacer T3, su dominio se reduce a D(Carlos) = {T2}. Al asignar Carlos = T2, el dominio de Ana se reduce a {T1} (propagación). Esto obliga a Luis a tomar T3, ya que Ana tomó T1. La única solución sería {Ana: T1, Luis: T3, Carlos: T2}.</p> <!-- Explicación 1. --> <!-- Línea 179 -->
+                </div> <!-- Fin respuesta 1. --> <!-- Línea 180 -->
+                <div class="p-4 bg-black rounded-lg border border-gray-800"> <!-- Div respuesta 2. --> <!-- Línea 181 -->
+                    <p class="font-bold text-orange-400 mb-2">2. ¿Cómo identificar rápidamente un CSP sin solución?</p> <!-- Pregunta 2. --> <!-- Línea 182 -->
+                    <p>Se identifica mediante <strong>Node Consistency</strong> o <strong>Arc Consistency</strong>: si al aplicar propagación de restricciones (Forward Checking) el dominio de cualquier variable queda vacío (tamaño 0), se sabe inmediatamente que la rama actual (o el problema) no tiene solución.</p> <!-- Explicación 2. --> <!-- Línea 183 -->
+                </div> <!-- Fin respuesta 2. --> <!-- Línea 184 -->
+            </div> <!-- Fin div de respuestas. --> <!-- Línea 185 -->
+        </div> <!-- Fin div respuestas analíticas. --> <!-- Línea 186 -->
+    </div> <!-- Fin contenedor principal. --> <!-- Línea 187 -->
+ <!-- Línea 188 -->
+    <!-- Vinculación del archivo JavaScript con la lógica del simulador --> <!-- Línea 189 -->
+    <script src="script.js"></script> <!-- Carga el archivo script.js. --> <!-- Línea 190 -->
+</body> <!-- Fin del cuerpo del documento. --> <!-- Línea 191 -->
+</html> <!-- Fin del documento HTML. --> <!-- Línea 192 -->
